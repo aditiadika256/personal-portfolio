@@ -7,42 +7,45 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: {
-          DEFAULT: "#F8FAE5",
-          muted: "#F0F3D6",
-          card: "rgba(255, 255, 255, 0.72)",
-          dark: "#1A2220",
+        canvas: {
+          DEFAULT: "#FAF9F7",
+          subtle: "#F1F5F9",
+          pearl: "#F4F6FB",
+          mint: "#F5FBF9",
         },
-        forest: {
-          DEFAULT: "#43766C",
-          dark: "#2A4E47",
-          light: "#5B968B",
-          ultradark: "#1B332E",
+        studio: {
+          DEFAULT: "#0B1120",
+          deep: "#0A1622",
+          plum: "#131126",
+          slate: "#10172A",
         },
-        bronze: {
-          DEFAULT: "#B19470",
-          light: "#CBB394",
-          dark: "#8C7150",
-          muted: "rgba(177, 148, 112, 0.25)",
+        ink: {
+          DEFAULT: "#0F172A",
+          muted: "#334155",
+          light: "#F8FAFC",
+          soft: "#CBD5E1",
         },
-        terracotta: {
-          DEFAULT: "#76453B",
-          light: "#9A5D51",
-          dark: "#573029",
-          badge: "rgba(118, 69, 59, 0.12)",
+        accent: {
+          cobalt: "#2563EB",
+          coral: "#EA580C",
+          emerald: "#10B981",
+          indigo: "#4F46E5",
+          violet: "#8B5CF6",
+          teal: "#0F766E",
+          rose: "#F43F5E",
         },
       },
       fontFamily: {
-        editorial: ["'Playfair Display'", "Georgia", "serif"],
-        sans: ["'Plus Jakarta Sans'", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
+        editorial: ["'Instrument Sans'", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["'DM Sans'", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        editorial: "0 20px 40px -15px rgba(67, 118, 108, 0.12)",
-        card: "0 10px 30px -8px rgba(42, 78, 71, 0.08)",
-        hologram: "0 0 35px rgba(67, 118, 108, 0.35)",
+        editorial: "0 20px 40px -15px rgba(15, 23, 42, 0.12)",
+        card: "0 10px 30px -8px rgba(15, 23, 42, 0.08)",
+        hologram: "0 0 40px rgba(37, 99, 235, 0.25)",
       },
     },
   },
   plugins: [],
-}
+};

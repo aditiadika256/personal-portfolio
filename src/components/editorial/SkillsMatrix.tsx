@@ -1,103 +1,87 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { Cpu, BarChart3, Code2, Network } from "lucide-react";
+import { EditorialSpread, SpreadTabs } from "./EditorialSpread";
 import type { SkillMatrix } from "../../types/portfolio";
 
 interface SkillsMatrixProps {
   skills: SkillMatrix;
+  skipAnimation?: boolean;
 }
 
-export const SkillsMatrix: React.FC<SkillsMatrixProps> = ({ skills }) => {
+export const SkillsMatrix: React.FC<SkillsMatrixProps> = ({
+  skills,
+  skipAnimation = false,
+}) => {
   const [selectedCatIdx, setSelectedCatIdx] = useState<number>(0);
   const currentSkillCat = skills.hardSkills[selectedCatIdx] || skills.hardSkills[0];
 
   const getCategoryIcon = (category: string) => {
-    if (category.toLowerCase().includes("intelligence") || category.toLowerCase().includes("ai")) {
-      return <Cpu size={16} className="text-[#E06D53]" />;
-    }
-    if (category.toLowerCase().includes("analytic") || category.toLowerCase().includes("data")) {
-      return <BarChart3 size={16} className="text-forest" />;
-    }
-    if (category.toLowerCase().includes("program") || category.toLowerCase().includes("database")) {
-      return <Code2 size={16} className="text-bronze-dark" />;
-    }
-    return <Network size={16} className="text-forest-dark" />;
+    const lower = category.toLowerCase();
+    if (lower.includes("intelligence") || lower.includes("ai")) return <Cpu size={13} />;
+    if (lower.includes("analytic") || lower.includes("data")) return <BarChart3 size={13} />;
+    if (lower.includes("program") || lower.includes("database")) return <Code2 size={13} />;
+    return <Network size={13} />;
   };
 
   return (
-    <motion.div
-      key="skills-content"
-      initial={{ opacity: 0, y: 24, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -24, filter: "blur(4px)" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-4"
+    <EditorialSpread
+      spreadKey={`skills-${selectedCatIdx}`}
+      badge={`Skills · ${currentSkillCat?.category || "Technical Stack"}`}
+      meta={`${currentSkillCat?.items.length ?? 0} Core Capabilities`}
+      tone="light"
+      badgeClass="bg-teal-700/10 text-teal-800 border-teal-700/25"
+      skipAnimation={skipAnimation}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider bg-[#E06D53]/15 text-[#E06D53] font-semibold border border-[#E06D53]/25 whitespace-nowrap">
-          {currentSkillCat?.category}
-        </span>
-        <span className="text-xs font-mono text-bronze-dark font-medium">
-          {currentSkillCat?.items.length} CORE CAPABILITIES
-        </span>
-      </div>
-
-      <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-[#E06D53] tracking-tight leading-none">
-        STACK
+      <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-950 tracking-[-0.03em] leading-none">
+        Stack
       </h2>
 
       {currentSkillCat?.category && (
-        <h3 className="font-sans text-lg sm:text-xl font-semibold text-forest-dark leading-snug">
+        <h3 className="font-sans text-lg sm:text-xl font-semibold text-teal-800 leading-snug">
           {currentSkillCat.category}
         </h3>
       )}
 
       {currentSkillCat?.items && (
-        <p className="text-forest/80 text-sm sm:text-base leading-relaxed font-normal max-w-lg">
-          Specialized proficiency and applied technical competencies in {currentSkillCat.category}.
+        <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-[54ch]">
+          Applied technical proficiency across {currentSkillCat.category.toLowerCase()} workflows.
         </p>
       )}
 
       <div className="flex flex-wrap gap-1.5 pt-1">
-        {currentSkillCat?.items.map((skill, sIdx) => (
+        {currentSkillCat?.items.map((skill) => (
           <span
-            key={sIdx}
-            className="px-2.5 py-1 rounded text-xs font-mono bg-paper text-forest-dark border border-bronze/35 font-medium shadow-sm"
+            key={skill}
+            className="px-2.5 py-1 rounded-md text-xs font-mono bg-white text-slate-800 border border-teal-200 font-medium shadow-sm"
           >
             #{skill}
           </span>
         ))}
       </div>
 
-      {/* Skills Category Tabs */}
-      <div className="pt-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        {skills.hardSkills.map((cat, idx) => (
-          <button
-            key={cat.category || idx}
-            onClick={() => setSelectedCatIdx(idx)}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono transition-all whitespace-nowrap ${
-              selectedCatIdx === idx
-                ? "bg-[#E06D53] text-paper font-semibold shadow-sm"
-                : "bg-paper-card border border-bronze/35 text-forest hover:bg-forest/10"
-            }`}
-          >
-            <span>{getCategoryIcon(cat.category)}</span>
-            <span>{cat.category}</span>
-          </button>
-        ))}
-      </div>
+      <SpreadTabs
+        ariaLabel="Filter technical skill category"
+        tone="light"
+        activeBgClass="bg-teal-700"
+        activeIndex={selectedCatIdx}
+        onChange={setSelectedCatIdx}
+        items={skills.hardSkills.map((cat) => ({
+          id: cat.category,
+          label: cat.category,
+          icon: getCategoryIcon(cat.category),
+        }))}
+      />
 
-      {/* Soft Skills Section */}
       {skills.softSkills && skills.softSkills.length > 0 && (
-        <div className="pt-3 border-t border-forest/10">
-          <p className="text-[10px] font-mono text-bronze-dark uppercase tracking-wider mb-2">
-            ✦ Core Professional Competencies
+        <div className="pt-3 border-t border-slate-200">
+          <p className="text-[10px] font-mono text-slate-600 uppercase tracking-wider mb-2">
+            Core Professional Strengths
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {skills.softSkills.map((softSkill, idx) => (
+            {skills.softSkills.map((softSkill) => (
               <span
-                key={idx}
-                className="px-2 py-0.5 rounded text-[11px] font-sans bg-forest/5 text-forest border border-forest/15"
+                key={softSkill}
+                className="px-2.5 py-0.5 rounded-md text-[11px] font-sans bg-teal-50 text-teal-900 border border-teal-200"
               >
                 {softSkill}
               </span>
@@ -105,6 +89,6 @@ export const SkillsMatrix: React.FC<SkillsMatrixProps> = ({ skills }) => {
           </div>
         </div>
       )}
-    </motion.div>
+    </EditorialSpread>
   );
 };

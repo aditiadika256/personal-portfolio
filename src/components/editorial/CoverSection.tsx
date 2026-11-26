@@ -1,61 +1,60 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { ArrowRight, FileDown } from "lucide-react";
+import { CopyActionButton, EditorialSpread } from "./EditorialSpread";
 import type { Profile } from "../../types/portfolio";
 
 interface CoverSectionProps {
   profile: Profile;
   tags?: string[];
   onExplore?: () => void;
+  skipAnimation?: boolean;
 }
 
-export const CoverSection: React.FC<CoverSectionProps> = ({ profile, tags, onExplore }) => {
-  const displayName = (profile.preferredName || profile.fullName || "").toUpperCase();
+export const CoverSection: React.FC<CoverSectionProps> = ({
+  profile,
+  tags,
+  onExplore,
+  skipAnimation = false,
+}) => {
+  const displayName = profile.preferredName || profile.fullName || "Portfolio";
 
   return (
-    <motion.div
-      key="cover-content"
-      initial={{ opacity: 0, y: 24, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -24, filter: "blur(4px)" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-4"
+    <EditorialSpread
+      spreadKey="cover-content"
+      badge={`Overview · ${profile.editorialRole || "Data Scientist & AI"}`}
+      meta={profile.location}
+      tone="light"
+      badgeClass="bg-blue-600/10 text-blue-700 border-blue-600/25"
+      skipAnimation={skipAnimation}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {profile.editorialRole && (
-          <span className="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider bg-[#E06D53]/15 text-[#E06D53] font-semibold border border-[#E06D53]/25 whitespace-nowrap">
-            {profile.editorialRole}
-          </span>
-        )}
-        {profile.location && (
-          <span className="text-xs font-mono text-bronze-dark font-medium">
-            {profile.location}
-          </span>
-        )}
-      </div>
-
-      <h1 className="font-editorial text-6xl sm:text-7xl lg:text-8xl font-bold text-[#E06D53] tracking-tight leading-none">
+      <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-950 tracking-[-0.03em] leading-[0.98] text-balance">
         {displayName}
       </h1>
 
       {profile.editorialTitle && (
-        <h2 className="font-sans text-lg sm:text-xl font-semibold text-forest-dark leading-snug">
+        <h2 className="font-sans text-lg sm:text-xl font-medium text-blue-700 leading-snug max-w-xl">
           {profile.editorialTitle}
         </h2>
       )}
 
       {profile.bio && (
-        <p className="text-forest/85 text-sm sm:text-base leading-relaxed font-normal max-w-lg">
+        <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-[58ch]">
           {profile.bio}
         </p>
       )}
 
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {tags.map((tag) => (
+          {tags.map((tag, idx) => (
             <span
               key={tag}
-              className="px-2.5 py-0.5 rounded text-xs font-mono bg-paper text-forest-dark border border-bronze/35 font-medium shadow-sm"
+              className={`px-2.5 py-0.5 rounded-md text-xs font-mono border font-medium ${
+                idx === 0
+                  ? "bg-blue-50 text-blue-800 border-blue-200"
+                  : idx === 1
+                  ? "bg-orange-50 text-orange-800 border-orange-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200"
+              }`}
             >
               #{tag.replace(/\s+/g, "")}
             </span>
@@ -63,30 +62,35 @@ export const CoverSection: React.FC<CoverSectionProps> = ({ profile, tags, onExp
         </div>
       )}
 
-      <div className="pt-2 flex flex-wrap items-center gap-5">
+      <div className="pt-2 flex flex-wrap items-center gap-3.5">
         <button
+          type="button"
           onClick={onExplore}
-          className="inline-flex items-center gap-2.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-widest text-forest-dark hover:text-[#E06D53] transition-colors group py-2"
+          className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-mono text-xs sm:text-sm font-semibold tracking-wide transition-colors group shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-600"
         >
-          <span>EXPLORE CASE STUDIES</span>
+          <span>Explore Case Studies</span>
           <ArrowRight
             size={16}
-            className="text-[#E06D53] transition-transform duration-300 group-hover:translate-x-1.5"
+            className="transition-transform duration-200 group-hover:translate-x-1"
           />
         </button>
 
-        {profile.pdfResumeUrl && (
+        {profile.pdfResumeUrl ? (
           <a
             href={profile.pdfResumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-bronze/35 bg-paper-card text-forest text-xs font-mono hover:bg-forest hover:text-paper transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-mono hover:bg-slate-900 hover:text-white transition-colors"
           >
             <FileDown size={14} />
-            <span>Curriculum Vitae</span>
+            <span>Download CV</span>
           </a>
+        ) : (
+          profile.email && (
+            <CopyActionButton value={profile.email} label="Copy Email" tone="light" />
+          )
         )}
       </div>
-    </motion.div>
+    </EditorialSpread>
   );
 };

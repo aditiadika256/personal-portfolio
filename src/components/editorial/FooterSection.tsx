@@ -1,73 +1,76 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, FileDown } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "../icons/SocialIcons";
+import { CopyActionButton, EditorialSpread } from "./EditorialSpread";
 import type { Profile } from "../../types/portfolio";
 
 interface FooterSectionProps {
   profile: Profile;
+  skipAnimation?: boolean;
 }
 
-export const FooterSection: React.FC<FooterSectionProps> = ({ profile }) => {
+export const FooterSection: React.FC<FooterSectionProps> = ({
+  profile,
+  skipAnimation = false,
+}) => {
   return (
-    <motion.div
-      key="contact-content"
-      initial={{ opacity: 0, y: 24, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -24, filter: "blur(4px)" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-4 text-paper"
+    <EditorialSpread
+      spreadKey="contact-content"
+      badge="Contact · Let's Connect"
+      meta={profile.location}
+      tone="dark"
+      badgeClass="bg-rose-500/15 text-rose-300 border-rose-400/35"
+      skipAnimation={skipAnimation}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider bg-[#E06D53]/15 text-[#E06D53] font-semibold border border-[#E06D53]/25 whitespace-nowrap">
-          DIRECT CHANNELS
-        </span>
-        {profile.location && (
-          <span className="text-xs font-mono text-bronze-light font-medium uppercase">
-            {profile.location}
-          </span>
-        )}
-      </div>
-
-      <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-[#E06D53] tracking-tight leading-none">
-        DISPATCH
+      <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-[-0.03em] leading-none">
+        Say Hello
       </h2>
 
       {profile.availabilityStatus && (
-        <h3 className="font-sans text-lg sm:text-xl font-semibold text-paper leading-snug">
+        <h3 className="font-sans text-lg sm:text-xl font-medium text-rose-300 leading-snug">
           {profile.availabilityStatus}
         </h3>
       )}
 
-      {profile.bio && (
-        <p className="text-paper/70 text-sm sm:text-base leading-relaxed font-normal max-w-lg">
-          {profile.bio.length > 200 ? `${profile.bio.slice(0, 200)}…` : profile.bio}
-        </p>
-      )}
+      <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-normal max-w-[54ch]">
+        Always happy to chat about Data Science, Computer Vision, or building thoughtful products together.
+      </p>
 
-      <div className="space-y-2 pt-2 text-xs font-mono">
-        <div className="flex items-center gap-3 text-paper/90">
-          <Mail size={14} className="text-[#E06D53]" />
-          <span>{profile.email}</span>
-        </div>
-        <div className="flex items-center gap-3 text-paper/90">
-          <Phone size={14} className="text-[#E06D53]" />
-          <span>{profile.phone}</span>
-        </div>
-        <div className="flex items-center gap-3 text-paper/90">
-          <MapPin size={14} className="text-[#E06D53]" />
-          <span>{profile.location}</span>
-        </div>
+      <div className="space-y-2 pt-1 text-xs font-mono">
+        {profile.email && (
+          <a
+            href={`mailto:${profile.email}`}
+            className="flex items-center gap-3 text-slate-200 hover:text-rose-300 transition-colors w-fit"
+          >
+            <Mail size={14} className="text-rose-400 shrink-0" />
+            <span>{profile.email}</span>
+          </a>
+        )}
+        {profile.phone && (
+          <div className="flex items-center gap-3 text-slate-200">
+            <Phone size={14} className="text-rose-400 shrink-0" />
+            <span>{profile.phone}</span>
+          </div>
+        )}
+        {profile.location && (
+          <div className="flex items-center gap-3 text-slate-200">
+            <MapPin size={14} className="text-rose-400 shrink-0" />
+            <span>{profile.location}</span>
+          </div>
+        )}
       </div>
 
-      <div className="pt-3 flex items-center gap-3">
+      <div className="pt-3 flex flex-wrap items-center gap-3">
+        {profile.email && (
+          <CopyActionButton value={profile.email} label="Copy Email" tone="dark" />
+        )}
         {profile.githubUrl && (
           <a
             href={profile.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-lg border border-paper/20 bg-paper/10 text-paper hover:bg-paper hover:text-forest-dark transition-all"
-            title="GitHub"
+            className="p-2.5 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-950 transition-colors"
+            aria-label="GitHub Profile"
           >
             <GithubIcon size={16} />
           </a>
@@ -77,8 +80,8 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ profile }) => {
             href={profile.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-lg border border-paper/20 bg-paper/10 text-paper hover:bg-paper hover:text-forest-dark transition-all"
-            title="LinkedIn"
+            className="p-2.5 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-950 transition-colors"
+            aria-label="LinkedIn Profile"
           >
             <LinkedinIcon size={16} />
           </a>
@@ -88,13 +91,13 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ profile }) => {
             href={profile.pdfResumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E06D53] text-paper font-mono text-xs font-bold hover:bg-[#d05d43] transition-all"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 text-white font-mono text-xs font-bold hover:bg-rose-500 transition-colors"
           >
             <FileDown size={14} />
-            <span>Download Resume</span>
+            <span>Download CV</span>
           </a>
         )}
       </div>
-    </motion.div>
+    </EditorialSpread>
   );
 };

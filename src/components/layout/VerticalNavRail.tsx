@@ -1,62 +1,62 @@
 import React from "react";
+import { SPREAD_DEFINITIONS } from "../editorial/spreadDefinitions";
+import type { HologramSpreadType } from "../3d/HologramFallback";
 
 interface VerticalNavRailProps {
-  activeSection: string;
-  onSelectSection: (sectionId: string) => void;
-  onHoverChange?: (isHovered: boolean) => void;
+  activeSection: HologramSpreadType;
+  isDark?: boolean;
+  onSelectSection: (sectionId: HologramSpreadType) => void;
 }
 
 export const VerticalNavRail: React.FC<VerticalNavRailProps> = ({
   activeSection,
+  isDark = false,
   onSelectSection,
-  onHoverChange,
 }) => {
-  const sections = [
-    { id: "cover", num: "01", label: "Overview" },
-    { id: "projects", num: "02", label: "Works & AI" },
-    { id: "experience", num: "03", label: "Research" },
-    { id: "credentials", num: "04", label: "Credentials" },
-    { id: "skills", num: "05", label: "Skill Matrix" },
-    { id: "contact", num: "06", label: "Colophon" },
-  ];
-
   return (
     <aside
-      aria-label="Section Navigation"
-      className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-end"
-      onMouseEnter={() => onHoverChange?.(true)}
-      onMouseLeave={() => onHoverChange?.(false)}
+      aria-label="Spread Navigation"
+      className="fixed right-4 xl:right-6 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-end"
     >
-      {/* Glass pill container — visible on both light and dark section backgrounds */}
-      <div className="flex flex-col items-center gap-3 py-3 px-1.5 bg-paper-dark/30 backdrop-blur-lg rounded-full border border-paper/10 shadow-lg">
-        {sections.map((sec) => {
+      <div
+        className={`flex flex-col items-end gap-1.5 py-2.5 px-2 rounded-2xl backdrop-blur-md border shadow-md transition-colors duration-300 ${
+          isDark
+            ? "bg-slate-950/75 border-white/15"
+            : "bg-white/90 border-slate-300"
+        }`}
+      >
+        {SPREAD_DEFINITIONS.map((sec, idx) => {
           const isActive = activeSection === sec.id;
           return (
             <button
               key={sec.id}
+              type="button"
               onClick={() => onSelectSection(sec.id)}
-              className="group relative flex items-center justify-center transition-all duration-300"
+              aria-current={isActive ? "step" : undefined}
               aria-label={`Jump to ${sec.label}`}
+              style={
+                isActive
+                  ? { backgroundColor: sec.card.bg, color: sec.card.text }
+                  : undefined
+              }
+              className={`group flex items-center gap-2 px-2.5 py-1 rounded-xl text-[10px] font-mono uppercase tracking-wider transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                isActive
+                  ? "font-bold shadow-sm"
+                  : isDark
+                  ? "text-slate-300 hover:text-white hover:bg-white/10"
+                  : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
+              }`}
             >
-              {/* Label — appears on hover, positioned to the left of the dot */}
-              <span
-                className={`absolute right-full mr-3 whitespace-nowrap text-[10px] font-mono tracking-widest uppercase transition-all duration-300 opacity-0 group-hover:opacity-100 px-2.5 py-1 rounded-md backdrop-blur-md shadow-md ${
-                  isActive
-                    ? "text-paper font-bold bg-forest-dark/80"
-                    : "text-paper font-medium bg-paper-dark/70"
-                }`}
-              >
+              <span className={isActive ? "inline" : "hidden xl:inline opacity-75 group-hover:opacity-100"}>
                 {sec.label}
               </span>
-
-              {/* Dot Indicator */}
               <span
-                className={`block transition-all duration-300 rounded-full ${
-                  isActive
-                    ? "w-1.5 h-5 bg-[#E06D53] shadow-[0_0_8px_rgba(224,109,83,0.5)]" // active pill
-                    : "w-1.5 h-1.5 bg-paper/50 group-hover:bg-paper/90" // dot
+                className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold ${
+                  isActive ? "opacity-90" : "opacity-70"
                 }`}
-              />
+              >
+                0{idx + 1}
+              </span>
             </button>
           );
         })}

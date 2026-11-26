@@ -1,70 +1,67 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { GithubIcon } from "../icons/SocialIcons";
+import { EditorialSpread, SpreadTabs } from "./EditorialSpread";
 import type { Project } from "../../types/portfolio";
 
 interface ProjectSpreadProps {
   projects: Project[];
   activeProjectIdx?: number;
   onProjectChange?: (index: number) => void;
+  skipAnimation?: boolean;
 }
 
 export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
   projects,
   activeProjectIdx: externalIdx,
   onProjectChange,
+  skipAnimation = false,
 }) => {
   const [internalIdx, setInternalIdx] = useState<number>(0);
-
   const activeIdx = externalIdx !== undefined ? externalIdx : internalIdx;
+
   const setIndex = (idx: number) => {
     if (onProjectChange) onProjectChange(idx);
     else setInternalIdx(idx);
   };
 
   const currentProject = projects[activeIdx] || projects[0];
+  if (!currentProject) return null;
 
-  if (!currentProject) {
-    return null;
-  }
+  const isKpknl = currentProject.id.toLowerCase().includes("kpknl");
+  const meta = currentProject.organization
+    ? `${currentProject.organization} • ${currentProject.period}`
+    : currentProject.period;
 
   return (
-    <motion.div
-      key={`projects-${currentProject.id || activeIdx}`}
-      initial={{ opacity: 0, y: 24, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -24, filter: "blur(4px)" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-4 text-paper"
+    <EditorialSpread
+      spreadKey={`projects-${currentProject.id || activeIdx}`}
+      badge={`Projects · ${currentProject.category || "Case Study"}`}
+      meta={meta}
+      tone="dark"
+      badgeClass={
+        isKpknl
+          ? "bg-sky-500/15 text-sky-300 border-sky-400/35"
+          : "bg-emerald-500/15 text-emerald-300 border-emerald-400/35"
+      }
+      skipAnimation={skipAnimation}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {currentProject.category && (
-          <span className="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider bg-[#E06D53]/15 text-[#E06D53] font-semibold border border-[#E06D53]/25 whitespace-nowrap">
-            {currentProject.category}
-          </span>
-        )}
-        <span className="text-xs font-mono text-bronze-light font-medium">
-          {currentProject.organization
-            ? `${currentProject.organization} • ${currentProject.period}`
-            : currentProject.period}
-        </span>
-      </div>
-
-      <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-[#E06D53] tracking-tight leading-tight">
+      <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-[-0.025em] leading-[1.08] text-balance">
         {currentProject.title}
       </h2>
 
       {currentProject.summary && (
-        <p className="text-paper/80 text-sm sm:text-base leading-relaxed font-normal max-w-lg">
+        <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-normal max-w-[58ch]">
           {currentProject.summary}
         </p>
       )}
 
       {currentProject.highlights && currentProject.highlights.length > 0 && (
-        <ul className="text-xs sm:text-sm font-sans text-paper/75 space-y-1 list-disc list-inside">
+        <ul className="text-xs sm:text-sm font-sans text-slate-200 space-y-1.5 list-disc list-inside">
           {currentProject.highlights.slice(0, 3).map((item, idx) => (
-            <li key={idx} className="line-clamp-1">{item}</li>
+            <li key={idx} className="leading-snug">
+              {item}
+            </li>
           ))}
         </ul>
       )}
@@ -74,7 +71,7 @@ export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
           {currentProject.tags.map((tag) => (
             <span
               key={tag}
-              className="px-2 py-0.5 rounded text-[10px] font-mono bg-paper/10 text-paper/90 border border-paper/20"
+              className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/10 text-slate-100 border border-white/15"
             >
               #{tag}
             </span>
@@ -82,53 +79,53 @@ export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
         </div>
       )}
 
-      <div className="pt-2 flex items-center gap-4">
-        {(currentProject.liveUrl || currentProject.githubUrl) && (
-          <a
-            href={currentProject.liveUrl || currentProject.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-widest text-paper hover:text-[#E06D53] transition-colors group py-2"
-          >
-            <span>OPEN CASE STUDY</span>
-            <ArrowRight
-              size={16}
-              className="text-[#E06D53] transition-transform duration-300 group-hover:translate-x-1.5"
-            />
-          </a>
-        )}
-
-        {currentProject.githubUrl && (
-          <a
-            href={currentProject.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 rounded-lg border border-paper/20 bg-paper/10 text-paper hover:bg-paper hover:text-forest-dark transition-all"
-            title="Inspect Source Code"
-          >
-            <GithubIcon size={16} />
-          </a>
+      <div className="pt-2 flex flex-wrap items-center gap-3">
+        {currentProject.liveUrl || currentProject.githubUrl ? (
+          <>
+            <a
+              href={currentProject.liveUrl || currentProject.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-mono text-xs font-semibold text-white transition-colors group ${
+                isKpknl ? "bg-sky-600 hover:bg-sky-500" : "bg-emerald-600 hover:bg-emerald-500"
+              }`}
+            >
+              <span>Open Case Study</span>
+              <ArrowRight
+                size={15}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </a>
+            {currentProject.githubUrl && (
+              <a
+                href={currentProject.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white hover:text-slate-950 transition-colors"
+                aria-label="Inspect Source Code on GitHub"
+              >
+                <GithubIcon size={16} />
+              </a>
+            )}
+          </>
+        ) : (
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-[11px] font-mono bg-white/10 text-slate-200 border border-white/15">
+            Institutional / Research Case Study
+          </span>
         )}
       </div>
 
-      {/* Project Selector Navigation Pills */}
-      {projects.length > 1 && (
-        <div className="pt-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {projects.map((proj, idx) => (
-            <button
-              key={proj.id || idx}
-              onClick={() => setIndex(idx)}
-              className={`px-3 py-1 rounded-full text-[10px] font-mono transition-all whitespace-nowrap ${
-                activeIdx === idx
-                  ? "bg-[#E06D53] text-paper font-semibold shadow-sm"
-                  : "bg-paper/10 text-paper/70 hover:bg-paper/20 border border-paper/10"
-              }`}
-            >
-              0{idx + 1} // {proj.title.length > 26 ? proj.title.slice(0, 26) + "…" : proj.title}
-            </button>
-          ))}
-        </div>
-      )}
-    </motion.div>
+      <SpreadTabs
+        ariaLabel="Select project case study"
+        tone="dark"
+        activeBgClass={isKpknl ? "bg-sky-600" : "bg-emerald-700"}
+        activeIndex={activeIdx}
+        onChange={setIndex}
+        items={projects.map((proj, idx) => ({
+          id: proj.id || String(idx),
+          label: `${idx + 1}. ${proj.title.length > 26 ? `${proj.title.slice(0, 26)}…` : proj.title}`,
+        }))}
+      />
+    </EditorialSpread>
   );
 };

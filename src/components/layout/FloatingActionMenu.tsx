@@ -1,60 +1,113 @@
-import React, { useState } from "react";
-import { BadgeQuestionMark, Database, Download } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Database, Download, Mail, Plus } from "lucide-react";
 
 interface FloatingActionMenuProps {
   onOpenAdmin?: () => void;
+  onJumpToContact?: () => void;
   pdfUrl?: string;
 }
 
-export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ onOpenAdmin, pdfUrl }) => {
-  const [isHovered, setIsHovered] = useState(false);
+export const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({
+  onOpenAdmin,
+  onJumpToContact,
+  pdfUrl,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [isOpen]);
 
   return (
-    <div 
-      className="fixed bottom-4 sm:bottom-8 left-4 sm:left-8 z-50 flex flex-col items-center justify-end"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <div
+      ref={containerRef}
+      className="fixed bottom-4 sm:bottom-6 left-4 sm:left-6 z-50 flex flex-col items-start"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
     >
-      <div 
-        className={`flex flex-col gap-3 mb-3 transition-all duration-300 origin-bottom ${
-          isHovered ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-90 translate-y-4 pointer-events-none"
-        }`}
-      >
-        {/* ATS CV Button */}
-        <a
-          href={pdfUrl || "#"}
-          target={pdfUrl ? "_blank" : undefined}
-          rel="noopener noreferrer"
-          className="group relative flex items-center justify-center w-10 h-10 rounded-full bg-forest text-paper shadow-lg hover:bg-forest-dark transition-colors"
-        >
-          <Download size={16} />
-          {/* Tooltip */}
-          <span className="absolute left-12 px-2.5 py-1 rounded-md bg-forest-dark text-paper text-xs font-mono whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-            Download ATS CV
-          </span>
-        </a>
-
-        {/* Database Tools Button */}
-        {onOpenAdmin && (
-          <button
-            onClick={onOpenAdmin}
-            className="group relative flex items-center justify-center w-10 h-10 rounded-full bg-paper border border-bronze/30 text-forest shadow-lg hover:bg-bronze/10 transition-colors"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.94 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col gap-2.5 mb-3"
           >
-            <Database size={16} />
-            {/* Tooltip */}
-            <span className="absolute left-12 px-2.5 py-1 rounded-md bg-paper border border-bronze/30 text-forest text-xs font-mono whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-              Firebase Tools
-            </span>
-          </button>
-        )}
-      </div>
+            {pdfUrl ? (
+              <a
+                href={pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-900 text-white shadow-lg hover:bg-blue-600 transition-colors text-xs font-mono whitespace-nowrap"
+              >
+                <Download size={14} />
+                <span>Download ATS CV</span>
+              </a>
+            ) : (
+              onJumpToContact && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    onJumpToContact();
+                  }}
+                  className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-900 text-white shadow-lg hover:bg-blue-600 transition-colors text-xs font-mono whitespace-nowrap"
+                >
+                  <Mail size={14} />
+                  <span>Contact Me</span>
+                </button>
+              )
+            )}
 
-      {/* Main Floating Action Button */}
-      <button 
-        className={`w-12 h-12 rounded-full bg-[#E06D53] text-paper shadow-xl flex items-center justify-center transition-transform duration-300 ${isHovered ? "rotate-45" : ""}`}
-        aria-label="Actions"
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onOpenAdmin();
+                }}
+                className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-800 shadow-lg hover:bg-slate-100 transition-colors text-xs font-mono whitespace-nowrap"
+              >
+                <Database size={14} />
+                <span>Sync &amp; Database</span>
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Close quick actions" : "Open quick actions"}
+        style={{ backgroundColor: "var(--spread-accent, #2563EB)" }}
+        className="w-11 h-11 rounded-full text-white shadow-xl flex items-center justify-center transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
       >
-        <BadgeQuestionMark size={24} />
+        <motion.span
+          animate={{ rotate: isOpen ? 45 : 0 }}
+          transition={{ type: "spring", stiffness: 360, damping: 26 }}
+          className="flex items-center justify-center"
+        >
+          <Plus size={20} />
+        </motion.span>
       </button>
     </div>
   );
