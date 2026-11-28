@@ -17,6 +17,7 @@ export const CoverSection: React.FC<CoverSectionProps> = ({
   skipAnimation = false,
 }) => {
   const displayName = profile.preferredName || profile.fullName || "Portfolio";
+  const metrics = profile.metrics;
 
   return (
     <EditorialSpread
@@ -43,8 +44,23 @@ export const CoverSection: React.FC<CoverSectionProps> = ({
         </p>
       )}
 
+      {/* Recruiter Quick Proof Metrics */}
+      {metrics && (
+        <div className="flex flex-wrap gap-2 pt-0.5">
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white text-slate-900 border border-slate-300 tabular-nums shadow-sm">
+            GPA {metrics.gpaBachelor} S1 · {metrics.gpaAssociate} D3
+          </span>
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-white text-slate-900 border border-slate-300 tabular-nums shadow-sm">
+            {metrics.yearsExperience}+ Yrs Experience
+          </span>
+          <span className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-amber-100 text-slate-900 border border-amber-300 tabular-nums">
+            BNSP Certified · {metrics.certificationsCount} Certs
+          </span>
+        </div>
+      )}
+
       {tags && tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-1">
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
           {tags.map((tag, idx) => (
             <span
               key={tag}

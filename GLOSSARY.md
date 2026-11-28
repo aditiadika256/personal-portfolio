@@ -28,6 +28,10 @@ _Avoid_: Widget, station, canvas, 3D viewer
 The portfolio content source responsible for delivering profile, project, experience, education, certification, and skill records along with their origin status (live or fallback).
 _Avoid_: API, hook, service, fetcher
 
+**ProjectLabModal**:
+The lazy-loaded interactive simulation overlay launched from a project Spread, demonstrating domain workflows such as NDVI spectral classification or DAMS telemetry with illustrative data.
+_Avoid_: Sandbox popup, fake demo
+
 **AdminMigrationModal**:
 The utility overlay used by the portfolio owner to verify cloud connectivity and seed portfolio records from local fallback data.
 _Avoid_: CMS dashboard, tester

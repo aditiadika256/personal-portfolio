@@ -1,9 +1,14 @@
-import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import React, { Suspense, lazy, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowRight, FlaskConical } from "lucide-react";
 import { GithubIcon } from "../icons/SocialIcons";
 import { EditorialSpread } from "./EditorialSpread";
 import { SpreadCarousel } from "./SpreadCarousel";
 import type { Project } from "../../types/portfolio";
+
+const LazyProjectLabModal = lazy(() =>
+  import("./ProjectLabModal").then((m) => ({ default: m.ProjectLabModal }))
+);
 
 interface ProjectSpreadProps {
   projects: Project[];
@@ -19,6 +24,7 @@ export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
   skipAnimation = false,
 }) => {
   const [internalIdx, setInternalIdx] = useState<number>(0);
+  const [labProject, setLabProject] = useState<Project | null>(null);
   const activeIdx = externalIdx !== undefined ? externalIdx : internalIdx;
 
   const setIndex = (idx: number) => {
@@ -96,19 +102,30 @@ export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
               )}
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
-                {proj.liveUrl || proj.githubUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setLabProject(proj)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-mono text-xs font-bold text-slate-950 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    slideIsKpknl
+                      ? "bg-sky-400 hover:bg-sky-300"
+                      : "bg-emerald-400 hover:bg-emerald-300"
+                  }`}
+                >
+                  <FlaskConical size={15} />
+                  <span>Try Interactive Lab</span>
+                </button>
+
+                {(proj.liveUrl || proj.githubUrl) && (
                   <>
                     <a
                       href={proj.liveUrl || proj.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-mono text-xs font-semibold text-white transition-colors group ${
-                        slideIsKpknl ? "bg-sky-600 hover:bg-sky-500" : "bg-emerald-600 hover:bg-emerald-500"
-                      }`}
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-white/20 bg-white/10 font-mono text-xs font-semibold text-white hover:bg-white hover:text-slate-950 transition-colors group"
                     >
                       <span>Open Case Study</span>
                       <ArrowRight
-                        size={15}
+                        size={14}
                         className="transition-transform duration-200 group-hover:translate-x-1"
                       />
                     </a>
@@ -124,16 +141,21 @@ export const ProjectSpread: React.FC<ProjectSpreadProps> = ({
                       </a>
                     )}
                   </>
-                ) : (
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-[11px] font-mono bg-white/10 text-slate-200 border border-white/15">
-                    Institutional / Research Case Study
-                  </span>
                 )}
               </div>
             </div>
           );
         })}
       />
+
+      {labProject &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <Suspense fallback={null}>
+            <LazyProjectLabModal project={labProject} onClose={() => setLabProject(null)} />
+          </Suspense>,
+          document.body
+        )}
     </EditorialSpread>
   );
 };

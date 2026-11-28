@@ -1,5 +1,5 @@
 import React from "react";
-import { Mail, Phone, MapPin, FileDown } from "lucide-react";
+import { Mail, Phone, MapPin, FileDown, MessageCircle } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "../icons/SocialIcons";
 import { CopyActionButton, EditorialSpread } from "./EditorialSpread";
 import type { Profile } from "../../types/portfolio";
@@ -9,10 +9,20 @@ interface FooterSectionProps {
   skipAnimation?: boolean;
 }
 
+function toWhatsappUrl(rawPhone?: string): string | null {
+  if (!rawPhone) return null;
+  const digits = rawPhone.replace(/\D/g, "");
+  if (!digits) return null;
+  const intl = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+  return `https://wa.me/${intl}`;
+}
+
 export const FooterSection: React.FC<FooterSectionProps> = ({
   profile,
   skipAnimation = false,
 }) => {
+  const whatsappUrl = toWhatsappUrl(profile.phone);
+
   return (
     <EditorialSpread
       spreadKey="contact-content"
@@ -36,7 +46,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
         Always happy to chat about Data Science, Computer Vision, or building thoughtful products together.
       </p>
 
-      <div className="space-y-2 pt-1 text-xs font-mono">
+      <div className="flex flex-col gap-2 pt-1 text-xs font-mono">
         {profile.email && (
           <a
             href={`mailto:${profile.email}`}
@@ -47,10 +57,15 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
           </a>
         )}
         {profile.phone && (
-          <div className="flex items-center gap-3 text-slate-200">
+          <a
+            href={whatsappUrl || `tel:${profile.phone}`}
+            target={whatsappUrl ? "_blank" : undefined}
+            rel={whatsappUrl ? "noopener noreferrer" : undefined}
+            className="flex items-center gap-3 text-slate-200 hover:text-emerald-300 transition-colors w-fit"
+          >
             <Phone size={14} className="text-rose-400 shrink-0" />
             <span>{profile.phone}</span>
-          </div>
+          </a>
         )}
         {profile.location && (
           <div className="flex items-center gap-3 text-slate-200">
@@ -63,6 +78,17 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
       <div className="pt-3 flex flex-wrap items-center gap-3">
         {profile.email && (
           <CopyActionButton value={profile.email} label="Copy Email" tone="dark" />
+        )}
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-bold transition-colors"
+          >
+            <MessageCircle size={14} />
+            <span>WhatsApp</span>
+          </a>
         )}
         {profile.githubUrl && (
           <a
