@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Cpu, BarChart3, Code2, Network } from "lucide-react";
-import { EditorialSpread, SpreadTabs } from "./EditorialSpread";
+import { EditorialSpread } from "./EditorialSpread";
+import { SpreadCarousel } from "./SpreadCarousel";
 import type { SkillMatrix } from "../../types/portfolio";
 
 interface SkillsMatrixProps {
@@ -25,51 +26,51 @@ export const SkillsMatrix: React.FC<SkillsMatrixProps> = ({
 
   return (
     <EditorialSpread
-      spreadKey={`skills-${selectedCatIdx}`}
+      spreadKey="skills-spread"
       badge={`Skills · ${currentSkillCat?.category || "Technical Stack"}`}
       meta={`${currentSkillCat?.items.length ?? 0} Core Capabilities`}
       tone="light"
       badgeClass="bg-teal-700/10 text-teal-800 border-teal-700/25"
       skipAnimation={skipAnimation}
     >
-      <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-950 tracking-[-0.03em] leading-none">
-        Stack
-      </h2>
-
-      {currentSkillCat?.category && (
-        <h3 className="font-sans text-lg sm:text-xl font-semibold text-teal-800 leading-snug">
-          {currentSkillCat.category}
-        </h3>
-      )}
-
-      {currentSkillCat?.items && (
-        <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-[54ch]">
-          Applied technical proficiency across {currentSkillCat.category.toLowerCase()} workflows.
-        </p>
-      )}
-
-      <div className="flex flex-wrap gap-1.5 pt-1">
-        {currentSkillCat?.items.map((skill) => (
-          <span
-            key={skill}
-            className="px-2.5 py-1 rounded-md text-xs font-mono bg-white text-slate-800 border border-teal-200 font-medium shadow-sm"
-          >
-            #{skill}
-          </span>
-        ))}
-      </div>
-
-      <SpreadTabs
-        ariaLabel="Filter technical skill category"
+      <SpreadCarousel
+        ariaLabel="Browse technical skill categories"
         tone="light"
         activeBgClass="bg-teal-700"
         activeIndex={selectedCatIdx}
         onChange={setSelectedCatIdx}
+        enableGlobalKeys={!skipAnimation}
         items={skills.hardSkills.map((cat) => ({
           id: cat.category,
           label: cat.category,
           icon: getCategoryIcon(cat.category),
         }))}
+        slides={skills.hardSkills.map((cat) => (
+          <div className="flex flex-col gap-3">
+            <h2 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-950 tracking-[-0.03em] leading-none">
+              Stack
+            </h2>
+
+            <h3 className="font-sans text-lg sm:text-xl font-semibold text-teal-800 leading-snug">
+              {cat.category}
+            </h3>
+
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-[54ch]">
+              Applied technical proficiency across {cat.category.toLowerCase()} workflows.
+            </p>
+
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {cat.items.map((skill) => (
+                <span
+                  key={skill}
+                  className="px-2.5 py-1 rounded-md text-xs font-mono bg-white text-slate-800 border border-teal-200 font-medium shadow-sm"
+                >
+                  #{skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
       />
 
       {skills.softSkills && skills.softSkills.length > 0 && (

@@ -8,6 +8,10 @@ A spatial editorial portfolio presenting Aditia Dika's profile, case studies, re
 A single thematic chapter of the portfolio (Cover, Projects, Experience, Credentials, Skills, or Contact) pairing a visual showcase with scannable editorial copy.
 _Avoid_: Page, slide, panel, tab
 
+**SpreadCarousel**:
+The horizontal multi-item browser inside a Spread that coordinates scroll-snap swiping, looping edge arrow controls, keyboard arrow navigation, and synchronized tab pills.
+_Avoid_: Slider, tab bar, inner pager
+
 **DeckStage**:
 The interactive desktop presentation stage that coordinates spatial card progression, scroll synchronization, keyboard navigation, and active Spread switching.
 _Avoid_: Carousel, wrapper, container

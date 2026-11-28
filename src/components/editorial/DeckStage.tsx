@@ -808,7 +808,7 @@ export const DeckStage: React.FC<DeckStageProps> = ({
               isDark ? "text-slate-300" : "text-slate-600"
             }`}
           >
-            <span>Scroll, click a card, or use ↑ ↓ keys</span>
+            <span>Scroll, click a card, or use ↑ ↓ ← → keys</span>
             {!prefersReducedMotion && !isIntroPlaying && (
               <button
                 type="button"
